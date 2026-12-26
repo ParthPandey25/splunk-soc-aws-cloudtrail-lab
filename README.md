@@ -12,37 +12,12 @@
 
 ## 🏛️ Cloud SOC Lab Architecture
 
-```
-                          ┌──────────────────────────────────────┐
-                          │         AWS Cloud Infrastructure     │
-                          │                                      │
-                          │  [IAM]      [S3 Buckets]   [VPC Flow]│
-                          │     │             │             │    │
-                          │     ▼             ▼             ▼    │
-                          │  AWS CloudTrail Management Audit Logs │
-                          └──────────────────┬───────────────────┘
-                                             │ (S3 / CloudWatch Export)
-                                             ▼
-                          ┌──────────────────────────────────────┐
-                          │    Splunk Universal Forwarder / Addon│
-                          │      Index: index=aws_cloudtrail     │
-                          └──────────────────┬───────────────────┘
-                                             │
-                                             ▼
-                          ┌──────────────────────────────────────┐
-                          │       Splunk Enterprise SIEM         │
-                          │  - 12 Custom MITRE ATT&CK SPL Rules  │
-                          │  - Real-Time Alert Engine            │
-                          │  - Executive & Analyst Dashboards    │
-                          └──────────────────┬───────────────────┘
-                                             │
-                        ┌────────────────────┴────────────────────┐
-                        ▼                                         ▼
-            ┌──────────────────────┐                  ┌──────────────────────┐
-            │   Alert Triage &     │                  │  NIST CSF Incident   │
-            │   Threshold Tuning   │                  │  Remediation Reports │
-            │  (40% FP Reduction)  │                  │  (IR-01, 02, 03)     │
-            └──────────────────────┘                  └──────────────────────┘
+```mermaid
+flowchart TD
+    A["AWS Infrastructure<br/>(IAM · S3 · VPC Flow Logs)"] -->|CloudTrail & Flow Logs| B["Splunk Forwarder / HEC<br/>index=aws_cloudtrail | aws_vpc_flow"]
+    B --> C["Splunk Enterprise SIEM<br/>12 SPL Rules · Sigma Detections · XML Dashboard"]
+    C --> D["Alert Triage & Tuning<br/>40% False-Positive Reduction"]
+    C --> E["NIST SP 800-61 Reports<br/>IR-001 · IR-002 · IR-003"]
 ```
 
 ---
@@ -100,20 +75,32 @@ splunk-soc-aws-cloudtrail-lab/
 │   └── aws_cloudtrail_sample.json   # Multi-vector simulated attack events for ingest testing
 ├── dashboards/
 │   └── soc_overview.xml             # Complete Splunk XML dashboard source
+├── sigma_rules/                     # Vendor-agnostic Sigma YAML detections
+│   ├── aws_root_login_no_mfa.yml
+│   ├── aws_iam_admin_escalation.yml
+│   └── aws_cloudtrail_stop_logging.yml
 ├── incident_reports/
 │   ├── IR-001_Root_Login_No_MFA.md
 │   ├── IR-002_S3_Bucket_Public_Exposure.md
 │   └── IR-003_IAM_Privilege_Escalation_AdminAccess.md
+├── docker-compose.yml               # Local Splunk Enterprise 9.2 lab container
 └── README.md                        # Architecture, detection matrix & NIST playbooks
 ```
 
 ---
 
-## 🚀 Deployment & Usage
+## 🚀 Quick Reproduction (Docker)
+
+```bash
+git clone https://github.com/ParthPandey25/splunk-soc-aws-cloudtrail-lab.git
+cd splunk-soc-aws-cloudtrail-lab
+docker compose up -d
+# Open http://localhost:8000 (user: admin | pass: Changeme123!)
+```
 
 ### 1. Ingest Sample Logs into Splunk
 1. In Splunk Web, navigate to **Settings** ➔ **Add Data** ➔ **Upload**.
-2. Select `sample_logs/aws_cloudtrail_sample.json`.
+2. Select `sample_logs/aws_cloudtrail_sample.json` (also mounted at `/opt/splunk/sample_logs/`).
 3. Set Sourcetype to `aws:cloudtrail` and Index to `aws_cloudtrail`.
 
 ### 2. Load the Analyst Dashboard

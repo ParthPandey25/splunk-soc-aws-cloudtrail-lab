@@ -1,0 +1,26 @@
+title: AWS CloudTrail Logging Disabled or Deleted
+id: 9f1d2a44-6e30-4c99-a123-0001562stoplog
+status: experimental
+description: Detects attempts to impair cloud defenses by stopping, updating, or deleting AWS CloudTrail trails or GuardDuty detectors.
+author: Parth Pandey (@ParthPandey25)
+date: 2026-10-15
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventName:
+      - StopLogging
+      - DeleteTrail
+      - UpdateTrail
+      - DeleteDetector
+      - DisassociateFromMasterAccount
+  condition: selection
+falsepositives:
+  - Authorized security engineering maintenance windows
+level: critical
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001

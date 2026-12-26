@@ -1,0 +1,27 @@
+title: AWS Root Console Login Without MFA
+id: 7a3b9c12-4d21-4e8a-9b1c-0001078rootmfa
+status: experimental
+description: Detects interactive AWS Root account console logins or console logins without Multi-Factor Authentication.
+author: Parth Pandey (@ParthPandey25)
+date: 2026-10-15
+references:
+  - https://attack.mitre.org/techniques/T1078/
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_login:
+    eventName: ConsoleLogin
+    responseElements.ConsoleLogin: Success
+  condition_root_or_no_mfa:
+    - userIdentity.type: Root
+    - additionalEventData.MFAUsed: 'No'
+  condition: selection_login and condition_root_or_no_mfa
+falsepositives:
+  - Emergency break-glass root access with documented change ticket
+level: critical
+tags:
+  - attack.initial_access
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1078

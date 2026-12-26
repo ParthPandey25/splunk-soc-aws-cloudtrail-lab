@@ -1,0 +1,29 @@
+title: AWS IAM Privilege Escalation via AdministratorAccess Policy
+id: 8c4e1f90-2b11-4a77-8e52-0001098adminesc
+status: experimental
+description: Detects attachment of AdministratorAccess or wildcard Action policies to IAM users or roles.
+author: Parth Pandey (@ParthPandey25)
+date: 2026-10-15
+references:
+  - https://attack.mitre.org/techniques/T1098/
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_event:
+    eventName:
+      - AttachUserPolicy
+      - AttachRolePolicy
+      - PutUserPolicy
+      - PutRolePolicy
+      - CreatePolicyVersion
+  selection_admin:
+    requestParameters.policyArn|endswith: 'AdministratorAccess'
+  condition: selection_event and selection_admin
+falsepositives:
+  - Approved Terraform CI/CD deployment roles during scheduled infrastructure changes
+level: critical
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1098

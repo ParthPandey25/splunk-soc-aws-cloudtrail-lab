@@ -1,0 +1,18 @@
+services:
+  splunk:
+    image: splunk/splunk:9.2
+    container_name: soc-splunk-siem
+    environment:
+      - SPLUNK_START_ARGS=--accept-license
+      - SPLUNK_PASSWORD=Changeme123!
+    ports:
+      - "8000:8000"   # Splunk Web UI
+      - "8088:8088"   # HTTP Event Collector (HEC)
+    volumes:
+      - ./sample_logs:/opt/splunk/sample_logs:ro
+      - ./dashboards:/opt/splunk/dashboards:ro
+      - splunk_var:/opt/splunk/var
+    restart: unless-stopped
+
+volumes:
+  splunk_var:
